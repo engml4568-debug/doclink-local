@@ -90,8 +90,8 @@ python3 -m doclink_local . --lang ko
 
 All development and validation for this initial version took place on a local
 computer. No cloud execution or GitHub Actions workflow is required.
-See the [learning guide](docs/learning.ko.md), [roadmap](docs/roadmap.md), and
-[changelog](CHANGELOG.md).
+See the [learning guide](docs/learning.ko.md), [roadmap](docs/roadmap.md),
+[local validation and maintenance record](docs/validation.md), and [changelog](CHANGELOG.md).
 
 ## License
 

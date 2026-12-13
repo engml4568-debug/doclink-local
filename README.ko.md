@@ -70,5 +70,6 @@ python3 -m unittest discover -s tests -v
 ```
 
 [기여 안내](CONTRIBUTING.md)에 따라 재현 가능한 버그를 알려주세요.
+[실제 문서 검증과 첫 버그 수정 기록](docs/validation.md)도 확인할 수 있습니다.
 이 첫 버전은 Codex의 도움으로 로컬 컴퓨터에서 작성하고 테스트했습니다.
 라이선스는 [MIT](LICENSE)입니다.
