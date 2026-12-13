@@ -56,40 +56,46 @@ def _blank(text: str) -> str:
 
 def _visible_markdown(text: str) -> str:
     """Hide code and comments while preserving character and line positions."""
-    lines = []
+    # Scan in source order: comment markers inside code are literal, and code
+    # markers inside comments must not affect the rest of the document.
+    chars = list(text)
     fence = ""
     fence_size = 0
-    for line in text.splitlines(keepends=True):
-        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
-        if fence:
-            lines.append(_blank(line))
-            if (marker and marker[1][0] == fence
-                    and len(marker[1]) >= fence_size
-                    and not line[marker.end():].strip()):
-                fence = ""
-        elif marker:
-            fence, fence_size = marker[1][0], len(marker[1])
-            lines.append(_blank(line))
-        elif line.startswith(("    ", "\t")):
-            lines.append(_blank(line))
-        else:
-            lines.append(line)
-    visible = "".join(lines)
-    visible = re.sub(r"<!--[\s\S]*?(?:-->|\Z)", lambda m: _blank(m[0]), visible)
-    # Match closing backtick runs of exactly the same length.
-    chars = list(visible)
     pos = 0
-    while pos < len(visible):
-        if visible[pos] != "`" or _escaped(visible, pos):
+    while pos < len(text):
+        if pos == 0 or text[pos - 1] == "\n":
+            newline = text.find("\n", pos)
+            line_end = len(text) if newline == -1 else newline + 1
+            line = text[pos:line_end]
+            marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+            if fence or marker or line.startswith(("    ", "\t")):
+                chars[pos:line_end] = _blank(line)
+                if fence:
+                    if (marker and marker[1][0] == fence
+                            and len(marker[1]) >= fence_size
+                            and not line[marker.end():].strip()):
+                        fence = ""
+                elif marker:
+                    fence, fence_size = marker[1][0], len(marker[1])
+                pos = line_end
+                continue
+        if text.startswith("<!--", pos) and not _escaped(text, pos):
+            closing = text.find("-->", pos + 4)
+            stop = len(text) if closing == -1 else closing + 3
+            chars[pos:stop] = _blank(text[pos:stop])
+            pos = stop
+            continue
+        if text[pos] != "`" or _escaped(text, pos):
             pos += 1
             continue
         end = pos
-        while end < len(visible) and visible[end] == "`":
+        while end < len(text) and text[end] == "`":
             end += 1
-        closing = re.search(r"(?<!`)" + "`" * (end - pos) + r"(?!`)", visible[end:])
+        # Match closing backtick runs of exactly the same length.
+        closing = re.search(r"(?<!`)" + "`" * (end - pos) + r"(?!`)", text[end:])
         if closing:
             stop = end + closing.end()
-            chars[pos:stop] = _blank(visible[pos:stop])
+            chars[pos:stop] = _blank(text[pos:stop])
             pos = stop
         else:
             pos = end
